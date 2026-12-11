@@ -41,11 +41,30 @@ const initServer = () => {
 
     const app = express()
     const httpServer = new HttpServer(app)
-    // const io = new IOServer(httpServer)
+    // Origenes permitidos para Socket.io: ALLOWED_ORIGINS="https://app.com,https://otra.com"
+    // Si no se define, solo se aceptan conexiones del mismo host que sirve la app.
+    const allowedOrigins = (process.env.ALLOWED_ORIGINS || '')
+        .split(',')
+        .map(o => o.trim())
+        .filter(Boolean)
+
+    const isOriginAllowed = (origin, host) => {
+        if (!origin) return true // clientes no-navegador (sin cabecera Origin)
+        if (allowedOrigins.includes(origin)) return true
+        try {
+            return new URL(origin).host === host
+        } catch (e) {
+            return false
+        }
+    }
+
     const io = new IOServer(httpServer, {
-        cors: {
-          origin: "*", // Permitir todas las solicitudes de origen cruzado (modificar según sea necesario)
-          methods: ["GET", "POST"]
+        cors: allowedOrigins.length
+            ? { origin: allowedOrigins, methods: ["GET", "POST"], credentials: true }
+            : undefined,
+        // Bloquea tambien el upgrade a WebSocket desde origenes no permitidos
+        allowRequest: (req, callback) => {
+            callback(null, isOriginAllowed(req.headers.origin, req.headers.host))
         }
     })
 
@@ -55,7 +74,7 @@ const initServer = () => {
 
     //////////////  middleware  ///////////////////////
     app.set('trust proxy', 1) // trust first proxy ---- 16-1-2024
-    app.use(session({
+    const sessionMiddleware = session({
         secret: process.env.SECRET_KEY_SESSION,
         store: MongoStore.create({
             mongoUrl: process.env.MONGO_URL_CONNECT_PROD, //MONGO_URL_CONNECT_SESS
@@ -69,7 +88,10 @@ const initServer = () => {
         },
         resave: false,
         saveUninitialized: false,
-    }))
+    })
+    app.use(sessionMiddleware)
+    // Comparte la sesion de Express con Socket.io para autenticar cada conexion
+    io.engine.use(sessionMiddleware)
 
     app.use(passport.initialize())
     app.use(passport.session())

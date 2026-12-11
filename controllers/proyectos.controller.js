@@ -5,6 +5,7 @@ const UserService = require("../services/users.service.js")
 const { uploadToGCS, uploadToGCSingleFile } = require("../utils/uploadFilesToGSC.js")
 
 const multer = require('multer')
+const { imageUploadOptions } = require('../utils/multerConfig.js')
 
 const csrf = require('csrf');
 const csrfTokens = csrf();
@@ -172,23 +173,12 @@ class ProjectsController {
 
     createNewProject = async (req, res, next) => {    
         //------ Storage Client Logo Image in Google Store --------
-        const storage = multer.memoryStorage({
-            fileFilter: (req, file, cb) => {
-                if (file.mimetype.startsWith('image/')) {
-                    cb(null, true);
-                } else {
-                    cb(new Error('Solo se permiten imágenes'));
-                }
-            },
-        }); // Almacenamiento en memoria para cargar archivos temporalmente
         
-        var uploadImageOciMulter = multer({
-            storage: storage
-        }).any()
+        var uploadImageOciMulter = multer(imageUploadOptions).any()
 
-        uploadImageOciMulter(req, res, next, async (err) => {
+        uploadImageOciMulter(req, res, async (err) => {
             if (err) {
-                catchError400_4(err, req, res, next)
+                return catchError400_4(err, req, res, next)
             }
 
             try{
@@ -2257,21 +2247,14 @@ class ProjectsController {
 
     addNewOciToProject = async (req, res, next) => {
         //------ Storage Client Logo Image in Google Store --------
-        const storage = multer.memoryStorage({
-            fileFilter: (req, file, cb) => {
-                if (file.mimetype.startsWith('image/')) {
-                    cb(null, true);
-                } else {
-                    cb(new Error('Solo se permiten imágenes'));
-                }
-            },
-        }); // Almacenamiento en memoria para cargar archivos temporalmente
         
-            var uploadMulter = multer({
-                storage: storage
-            }).any()
+            var uploadMulter = multer(imageUploadOptions).any()
         
         uploadMulter(req, res, async (err) => {
+            if (err) {
+                return catchError400_4(err, req, res, next)
+            }
+
             if (req.files && req.files.length != 0) {
                 uploadToGCS(req, res, next)
             }
@@ -2395,21 +2378,14 @@ class ProjectsController {
         }
         
         //------ Storage Project Image in Google Store --------
-        const storage = multer.memoryStorage({
-            fileFilter: (req, file, cb) => {
-                if (file.mimetype.startsWith('image/')) {
-                    cb(null, true);
-                } else {
-                    cb(new Error('Solo se permiten imágenes'));
-                }
-            },
-        }); // Almacenamiento en memoria para cargar archivos temporalmente
                 
-        const uploadMulter = multer({
-            storage: storage
-        }).single('imageProject')
+        const uploadMulter = multer(imageUploadOptions).single('imageProject')
 
         uploadMulter(req, res, async (err) => {
+            if (err) {
+                return catchError400_4(err, req, res, next)
+            }
+
             if (req.file) {
                 uploadToGCSingleFile(req, res, next)
             }
@@ -2495,21 +2471,14 @@ class ProjectsController {
         }
                 
         //------ Storage OCI Image in Google Store --------
-        const storage = multer.memoryStorage({
-            fileFilter: (req, file, cb) => {
-                if (file.mimetype.startsWith('image/')) {
-                    cb(null, true);
-                } else {
-                    cb(new Error('Solo se permiten imágenes'));
-                }
-            },
-        }); // Almacenamiento en memoria para cargar archivos temporalmente
                 
-        const uploadMulter = multer({
-            storage: storage
-        }).single('imageOci')
+        const uploadMulter = multer(imageUploadOptions).single('imageOci')
 
         uploadMulter(req, res, async (err) => {
+            if (err) {
+                return catchError400_4(err, req, res, next)
+            }
+
             if (req.file) {
                 uploadToGCSingleFile(req, res, next)
             }

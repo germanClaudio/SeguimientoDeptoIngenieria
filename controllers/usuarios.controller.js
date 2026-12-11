@@ -13,6 +13,7 @@ const csrf = require('csrf');
 const csrfTokens = csrf();
 
 const multer = require('multer')
+const { imageUploadOptions } = require('../utils/multerConfig.js')
 let userPictureNotFound = "../../../src/images/upload/AvatarUsersImages/incognito.jpg"
 const cookie = require('../utils/cookie.js')
 
@@ -135,19 +136,8 @@ class UsersController {
 
     createNewUser = async (req, res, next) => {
         //------ Storage New User Image in Google Store --------        
-        const storage = multer.memoryStorage({
-            fileFilter: (req, file, cb) => {
-                if (file.mimetype.startsWith('image/')) {
-                    cb(null, true);
-                } else {
-                    cb(new Error('Solo se permiten imágenes'));
-                }
-            },
-        }); // Almacenamiento en memoria para cargar archivos temporalmente
     
-        const uploadMulter = multer({
-            storage: storage
-        }).single('imageAvatarUser');
+        const uploadMulter = multer(imageUploadOptions).single('imageAvatarUser');
     
         // Almacena la imagen y maneja cualquier error
         uploadMulter(req, res, async (err) => {
@@ -287,19 +277,8 @@ class UsersController {
     
     updateUser = async (req, res, next) => {
          //------ Storage User Image in Google Store --------
-         const storage = multer.memoryStorage({
-            fileFilter: (req, file, cb) => {
-                if (file.mimetype.startsWith('image/')) {
-                    cb(null, true);
-                } else {
-                    cb(new Error('Solo se permiten imágenes'));
-                }
-            },
-        });
 
-        const upload = multer({
-            storage: storage
-        }).single('imageAvatarUser')
+        const upload = multer(imageUploadOptions).single('imageAvatarUser')
 
         upload(req, res, async (err) => {
             if (err) {
@@ -458,19 +437,8 @@ class UsersController {
 
     updateUserPreferences = async (req, res, next) => {
             //------ Storage User Image in Google Store --------
-            const storage = multer.memoryStorage({
-                fileFilter: (req, file, cb) => {
-                    if (file.mimetype.startsWith('image/')) {
-                        cb(null, true);
-                    } else {
-                        cb(new Error('Solo se permiten imágenes'));
-                    }
-                },
-            });
                     
-            const uploadMulter = multer({
-                storage: storage
-            }).single('imageAvatarUser')
+            const uploadMulter = multer(imageUploadOptions).single('imageAvatarUser')
 
             uploadMulter(req, res, async (err) => {
                 if (err) {

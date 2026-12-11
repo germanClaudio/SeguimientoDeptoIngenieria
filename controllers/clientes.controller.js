@@ -5,6 +5,7 @@ const ProjectsService = require("../services/projects.service.js")
 const { uploadToGCS } = require("../utils/uploadFilesToGSC.js")
 
 const multer = require('multer')
+const { imageUploadOptions } = require('../utils/multerConfig.js')
 
 let now = require('../utils/formatDate.js')
 let imageNotFound = "../../../src/images/upload/LogoClientImages/noImageFound.png"
@@ -165,21 +166,10 @@ class ClientsController {
         }
     }
 
-    createNewClient = async (req, res) => {
+    createNewClient = async (req, res, next) => {
         //------ Storage Client Logo Image in Google Store --------
-        const storage = multer.memoryStorage({
-            fileFilter: (req, file, cb) => {
-                if (file.mimetype.startsWith('image/')) {
-                    cb(null, true);
-                } else {
-                    cb(new Error('Solo se permiten imágenes'));
-                }
-            },
-        }); // Almacenamiento en memoria para cargar archivos temporalmente
                 
-        const uploadMulter = multer({
-            storage: storage
-        }).single('imageLogoClient')
+        const uploadMulter = multer(imageUploadOptions).single('imageLogoClient')
         
         uploadMulter(req, res, async (err) => {
             if (err) {
@@ -279,19 +269,8 @@ class ClientsController {
 
     updateClient = async (req, res, next) => {
          //------ Storage Client Logo Image in Google Store --------
-         const storage = multer.memoryStorage({
-            fileFilter: (req, file, cb) => {
-                if (file.mimetype.startsWith('image/')) {
-                    cb(null, true);
-                } else {
-                    cb(new Error('Solo se permiten imágenes'));
-                }
-            },
-        });
              
-        const uploadMulter = multer({
-            storage: storage
-        }).single('imageLogoUpdate')
+        const uploadMulter = multer(imageUploadOptions).single('imageLogoUpdate')
 
         
         uploadMulter(req, res, async (err) => {

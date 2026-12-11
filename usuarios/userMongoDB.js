@@ -10,10 +10,7 @@ class ServerMongoDB {
     connect() {
         try {
             const URL = process.env.MONGO_URL_CONNECT_PROD
-            mongoose.connect(URL, { //createConnection or connect
-                useNewUrlParser: true,
-                useUnifiedTopology: true
-            })
+            mongoose.connect(URL) //createConnection or connect
             console.log('Connected to MongoDB Server 3-2-1 - UserMongoDB.js')
             
         } catch (error) {

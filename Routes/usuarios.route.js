@@ -3,6 +3,7 @@ const routerUsers = Router()
 
 const { checkAuthentication } = require('../middlewares/chekAuthentication.js')
 const { authUserMiddleware } = require('../middlewares/authUser.middleware.js')
+const { ensureAuthenticated, ensureSameUserAsToken } = require('../middlewares/authUserResetPass.middleware.js')
 
 const GetUsers = require('../controllers/usuarios.controller.js')
 const getUsers = GetUsers.UsersController
@@ -21,7 +22,7 @@ routerUsers.post('/newUser', checkAuthentication, authUserMiddleware, users.crea
 routerUsers.post('/update/:id', checkAuthentication, authUserMiddleware, users.updateUser)
 
 //---------------- Update Password User  -----------------------
-routerUsers.post('/resetNewUserPassword/:id', users.updatePasswordByUser)
+routerUsers.post('/resetNewUserPassword/:id', ensureAuthenticated, ensureSameUserAsToken, users.updatePasswordByUser)
 
 //---------------- Delete a User  -----------------------
 routerUsers.get('/delete/:id', checkAuthentication, authUserMiddleware, users.deleteUserById)
@@ -36,10 +37,10 @@ routerUsers.get('/getUserSettings/:id', checkAuthentication, users.getUserSettin
 routerUsers.post('/updateUserSettings/:id', checkAuthentication, authUserMiddleware, users.updateUserPreferences)
 
 //---------------- Not authorizate session --------------
-routerUsers.get("/auth-bloq", checkAuthentication, users.authBloq)
+routerUsers.get("/auth-bloq", checkAuthentication, authUserMiddleware, users.authBloq)
 
 //---------------- Authorizate session --------------
-routerUsers.get("/auth-nobloq", checkAuthentication, users.authNoBloq)
+routerUsers.get("/auth-nobloq", checkAuthentication, authUserMiddleware, users.authNoBloq)
 
 
 // routerUsers.get('/test-error', checkAuthentication, authUserMiddleware, (req, res, next) => {

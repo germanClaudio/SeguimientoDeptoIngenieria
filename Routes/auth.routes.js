@@ -58,6 +58,7 @@ authRouter.get('/reset-password', ensureAuthenticated, (req, res) => {
 
     res.render('resetNewUserPassword', {
         userInformation: userInformation,
+        resetToken: req.resetToken,
         csrfToken
     })
 });

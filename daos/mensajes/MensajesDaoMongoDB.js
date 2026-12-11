@@ -71,7 +71,7 @@ class MensajesDaoMongoDB extends ContainerMongoDB {
                     status: false
                 }
                 const mensaje = await Mensajes.findOneAndUpdate(
-                    { _id: id }, newValues , { new: true })
+                    { _id: id }, newValues , { returnDocument: 'after' })
                     return mensaje
             } catch (error) {
                 // logger.error("Error MongoDB deleteMenssage: ",error)
@@ -86,7 +86,7 @@ class MensajesDaoMongoDB extends ContainerMongoDB {
         const itemMongoDB = await Mensajes.find()
         if(itemMongoDB) {
             try {
-                const mensaje = await Mensajes.updateMany({}, { $set: { status: false } }, { new: true })
+                const mensaje = await Mensajes.updateMany({}, { $set: { status: false } })
                 return mensaje
             } catch (error) {
                 // logger.error("Error MongoDB deleteAllMenssages: ",error)

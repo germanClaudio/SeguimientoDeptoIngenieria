@@ -27,7 +27,7 @@ const { authRouter } = require('./Routes/auth.routes.js')
 const initSocket = require('./utils/initSocket.js')
 
 //______________________________ mongo para session ______________________________ //
-const MongoStore = require('connect-mongo')
+const { MongoStore } = require('connect-mongo') // connect-mongo v6: export con nombre en CommonJS
 const advancedOptions = { connectTimeoutMS: 30000, socketTimeoutMS: 45000}
 
 //________________________________________________________________________________ //
@@ -61,11 +61,13 @@ const initServer = () => {
             mongoUrl: process.env.MONGO_URL_CONNECT_PROD, //MONGO_URL_CONNECT_SESS
             mongoOptions: advancedOptions,
         }),
-        httpOnly: true,
         cookie: {
             maxAge: options.sessionTime.expirateTime,
-            sameSite: "lax",  // none, lax, strict 
-            secure: false //true     
+            httpOnly: true,   // la cookie no es accesible desde JavaScript del navegador
+            sameSite: "lax",  // none, lax, strict
+            // 'auto': la cookie se marca Secure cuando la conexión es HTTPS (usa 'trust proxy'),
+            // y sigue funcionando por HTTP en desarrollo local.
+            secure: 'auto'
         },
         resave: false,
         saveUninitialized: false,
@@ -89,6 +91,7 @@ const initServer = () => {
             csrfSecret,
             { httpOnly: true,
               sameSite: "lax",
+              secure: req.secure, // Secure cuando la conexión es HTTPS
             }
         );
         req.csrfSecret = csrfSecret;

@@ -51,6 +51,7 @@ const config = {
     {
       'utf-8-validate': 'commonjs utf-8-validate',
       bufferutil: 'commonjs bufferutil',
+      sharp: 'commonjs sharp', // módulo nativo: no se puede empaquetar con webpack
     },
   ],
 

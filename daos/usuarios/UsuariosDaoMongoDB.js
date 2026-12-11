@@ -429,7 +429,7 @@ class UsuariosDaoMongoDB extends ContainerMongoDB {
 
                 try {
                     // Se genera un token con una fecha de vencimiento de 1 hora
-                    const userIdEmail = { id: `${userId}` };
+                    const userIdEmail = { id: `${userId}`, purpose: 'reset-password' };
                     const secretKey = process.env.JWT_PRIVATE_KEY;
                     const token = jwt.sign(userIdEmail, secretKey, { expiresIn: '1h' });
 

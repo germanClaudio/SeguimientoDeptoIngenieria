@@ -1,14 +1,30 @@
 const ContainerUsers = require('../daos/usuarios/UsuariosDaoFactory.js')
 const containerUser = ContainerUsers.getDaoUsers()
 
+// Exige una sesión iniciada (req.session.username lo setea users.login).
+// Si no hay sesión, o el usuario ya no existe / está inactivo, redirige al login.
 const checkAuthentication = async (req, res, next) => {
-       
-    if (req.isAuthenticated()) {
-        return res.redirect("/api/auth/login")
+    const username = req.session?.username
+
+    if (!username) {
+        return res.redirect('/api/auth/login')
     }
-    res.locals.username = req.session.username
-    res.locals.userInfo = await containerUser.getUserByUsername(req.session.username)
-    next();
+
+    try {
+        const userInfo = await containerUser.getUserByUsername(username)
+
+        if (!userInfo || !userInfo.status || userInfo.visible === false) {
+            return req.session.destroy(() => res.redirect('/api/auth/login'))
+        }
+
+        res.locals.username = username
+        res.locals.userInfo = userInfo
+        next()
+
+    } catch (err) {
+        err.dirNumber = 500
+        next(err)
+    }
 }
 
 module.exports = {

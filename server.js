@@ -30,10 +30,6 @@ const initSocket = require('./utils/initSocket.js')
 const MongoStore = require('connect-mongo')
 const advancedOptions = { connectTimeoutMS: 30000, socketTimeoutMS: 45000}
 
-//________________________________________________________________________________ //
-const passport = require('passport')
-//________________________________________________________________________________ //
-
 const options = require('./options/config.js');
 const catchErrors = require('./middlewares/errors.middleware.js');
 
@@ -70,9 +66,6 @@ const initServer = () => {
         resave: false,
         saveUninitialized: false,
     }))
-
-    app.use(passport.initialize())
-    app.use(passport.session())
 
     app.use(express.static(__dirname + 'src/images'))
     app.use(express.static('public'))
